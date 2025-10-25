@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lista de Tareas</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    ul { list-style: none; padding: 0; }
+    li { 
+      padding: 10px; 
+      margin: 5px 0; 
+      background-color: #f5f5f5;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .completada {
+      text-decoration: line-through;
+      color: #888;
+    }
+    button {
+      margin-left: 10px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    input[type="text"] {
+      padding: 8px;
+      width: 200px;
+    }
+    select {
+      padding: 8px;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lista de Tareas</h1>
+  
+  <input type="text" id="tareaInput" placeholder="Nueva tarea">
+  <button onclick="agregarTarea()">Agregar</button>
+  
+  <select id="filtro" onchange="filtrarTareas()">
+    <option value="todas">Todas</option>
+    <option value="completadas">Completadas</option>
+    <option value="pendientes">Pendientes</option>
+  </select>
+  
+  <ul id="listaTareas"></ul>
+
+  <script>
+    let tareas = JSON.parse(localStorage.getItem('tareas')) || [];
+
+    function agregarTarea() {
+
+      const input = document.getElementById('tareaInput');
+      const texto = input.value.trim();
+      
+      if (texto === '') {
+        alert('Por favor ingresa una tarea');
+        return;
+      }
+      
+      tareas.push({
+        texto: texto,
+        completada: false
+      });
+      
+      localStorage.setItem('tareas', JSON.stringify(tareas));
+      
+      input.value = '';
+      
+      mostrarTareas();
+    }
+
+    function toggleCompletada(index) {
+      tareas[index].completada = !tareas[index].completada;
+      
+      localStorage.setItem('tareas', JSON.stringify(tareas));
+      
+      mostrarTareas();
+    }
+
+    function eliminarTarea(index) {
+      tareas.splice(index, 1);
+      
+      localStorage.setItem('tareas', JSON.stringify(tareas));
+      
+      mostrarTareas();
+    }
+
+    function filtrarTareas() {
+      const filtro = document.getElementById('filtro').value;
+      
+      sessionStorage.setItem('filtro', filtro);
+      
+      mostrarTareas();
+    }
+
+    function mostrarTareas() {
+      const filtroGuardado = sessionStorage.getItem('filtro') || 'todas';
+      document.getElementById('filtro').value = filtroGuardado;
+      
+      const lista = document.getElementById('listaTareas');
+      lista.innerHTML = '';
+      
+      tareas.forEach((tarea, index) => {
+        if (filtroGuardado === 'todas' || 
+            (filtroGuardado === 'completadas' && tarea.completada) ||
+            (filtroGuardado === 'pendientes' && !tarea.completada)) {
+          
+          const li = document.createElement('li');
+          li.className = tarea.completada ? 'completada' : '';
+          
+          li.innerHTML = `
+            <span>${tarea.texto}</span>
+            <div>
+              <button onclick="toggleCompletada(${index})">
+                ${tarea.completada ? 'Desmarcar' : 'Completar'}
+              </button>
+              <button onclick="eliminarTarea(${index})">Eliminar</button>
+            </div>
+          `;
+          
+          lista.appendChild(li);
+        }
+      });
+    }
+
+    mostrarTareas();
+  </script>
+</body>
+</html>
